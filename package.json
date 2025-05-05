@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "@vitejs/plugin-basic-ssl": "^2.0.0",
+    "three": "^0.176.0"
+  },
+  "devDependencies": {
+    "vite": "^6.3.4"
+  }
+}
