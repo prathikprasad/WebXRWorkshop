@@ -13,6 +13,7 @@ let tempMatrix = new THREE.Matrix4(); // Temporary matrix for controller interac
 let controller1, controller2, controllerGrip1, controllerGrip2;
 let grabbedObject = null; // Track the currently grabbed object
 let grabbedController = null;
+let imageMesh; // Variable to store the image mesh
 
 init();
 renderer.setAnimationLoop(animate);
@@ -97,6 +98,15 @@ function init() {
         scene.add(object);
         objects.push(object);
     }
+
+    // Load an image as a texture
+    const textureLoader = new THREE.TextureLoader();
+    const imageTexture = textureLoader.load('./image.png'); // Path to the image file
+    const imageMaterial = new THREE.MeshBasicMaterial({ map: imageTexture });
+    const imageGeometry = new THREE.PlaneGeometry(3, 1); // Plane geometry for the image
+    imageMesh = new THREE.Mesh(imageGeometry, imageMaterial);
+    imageMesh.position.set(0, 2, -2); // Initial position in the scene
+    scene.add(imageMesh);
 
     // Add controllers for interaction
     controller1 = renderer.xr.getController(0);
