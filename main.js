@@ -12,6 +12,7 @@ let objects = []; // Array to store small objects
 let tempMatrix = new THREE.Matrix4(); // Temporary matrix for controller interaction
 let controller1, controller2, controllerGrip1, controllerGrip2;
 let grabbedObject = null; // Track the currently grabbed object
+let grabbedController = null;
 
 init();
 renderer.setAnimationLoop(animate);
@@ -38,7 +39,7 @@ function init() {
         modelPath,
         (fbx) => {
             cone = fbx; // Replace the cone variable with the loaded model
-            cone.position.set(0, 1.5, -2); // Match the original cone's position
+            cone.position.set(0, 0.1, -2); // Match the original cone's position
             cone.scale.set(0.01, 0.01, 0.01); // Adjust scale to ensure visibility
 
             // Traverse the model to ensure materials and textures are applied
@@ -89,7 +90,7 @@ function init() {
         const object = new THREE.Mesh(randomGeometry, smallMaterial);
         object.position.set(
             (Math.random() - 0.5) * 4, // Random x position
-            0.5, // Fixed y position
+            0.01, // Fixed y position
             (Math.random() - 0.5) * 4 // Random z position
         );
         object.userData = { velocity: new THREE.Vector3(), isFalling: false }; // Initialize userData
@@ -138,6 +139,7 @@ function onSqueezeStart(event) {
     for (const object of objects) {
         if (controllerPosition.distanceTo(object.position) < 0.5) {
             grabbedObject = object;
+            grabbedController = controller; // Store the controller that grabbed the object
             break;
         }
     }
@@ -169,27 +171,19 @@ function animate() {
             object.position.add(object.userData.velocity);
 
             // Stop movement if the object is very close to the cone
-            if (object.position.distanceTo(cone.position) < 0.3) {
+            if (object.position.distanceTo(cone.position) < 0.1) {
                 object.userData.velocity.set(0, 0, 0); // Stop movement
             }
-        }
-
-        // Prevent objects from falling below the ground
-        if (object.position.y < 0.2) {
-            object.position.y = 0.2;
-            object.userData.velocity.set(0, 0, 0); // Stop movement
-            object.userData.isFalling = false; // Disable gravity
         }
     }
 
     // If an object is grabbed, move it with the controller
-    if (grabbedObject && controller1) {
-        tempMatrix.identity().extractRotation(controller1.matrixWorld);
-        grabbedObject.position.setFromMatrixPosition(controller1.matrixWorld);
+    if (grabbedObject && grabbedController) {
+        tempMatrix.identity().extractRotation(grabbedObject.matrixWorld);
+        grabbedObject.position.setFromMatrixPosition(grabbedController.matrixWorld);
         grabbedObject.userData.velocity.set(0, 0, 0); // Reset velocity
         grabbedObject.userData.isFalling = false; // Disable gravity
     }
-
     renderer.render(scene, camera);
 }
 
