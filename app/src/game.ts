@@ -151,7 +151,10 @@ export class WTFireSystem extends createSystem({
     this.world.createTransformEntity(this.popups.group);
 
     this.meter = new StressMeter();
-    this.meter.group.position.set(FIRE_POS.x + 1.4, 1.2, FIRE_POS.z + 0.3);
+    // Centred just behind the fire and above the flames, so the floating objects never cover it.
+    // Scaled up so it reads from the player's spot: bar about 1.25–2.75 m, label just above.
+    this.meter.group.scale.setScalar(3);
+    this.meter.group.position.set(FIRE_POS.x, 2.0, FIRE_POS.z - 0.6);
     this.world.createTransformEntity(this.meter.group);
     this.meter.set(this.stress, 0, CATALOG.length);
 
@@ -166,6 +169,12 @@ export class WTFireSystem extends createSystem({
     this.world.createTransformEntity(this.notes.group);
     this.grove = new Grove();
     this.world.createTransformEntity(this.grove.group);
+    // The WTFire?! title (same art as the extinguisher pop-up), always up top above the stress meter.
+    const logo = new Sign('WTFire?!');
+    logo.mesh.visible = true;
+    logo.mesh.scale.setScalar(2.8); // about 2.5 m wide
+    logo.mesh.position.set(FIRE_POS.x, 3.75, FIRE_POS.z - 0.6);
+    this.world.createTransformEntity(logo.mesh);
     this.sign = new Sign('WTFire?!');
     this.sign.mesh.position.set(FIRE_POS.x, 2.4, FIRE_POS.z);
     this.world.createTransformEntity(this.sign.mesh);
